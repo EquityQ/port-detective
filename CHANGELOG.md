@@ -5,6 +5,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+No additional changes are recorded after v1.7.0.
+
+## [1.7.0] - 2026-12-02
+
+This minor release adds first-class `pdv` short-command support across Go, npm, release
+archive shims, SDK resolution, and shell completions, introduces short subcommand aliases,
+and upgrades `cmd`/terminal command discovery for bare and `?`/`/?`/`-?` invocations. All
+changes are backward compatible with v1.6.x APIs; SDK `1.7.x` requires CLI `1.7.x`.
+
 ### Added
 
 - Short command support: added `pdv` binary alias across npm (`bin.pdv` / `pdv.js` and
