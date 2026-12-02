@@ -33,6 +33,11 @@ archives:
     files:
       - README.md
       - LICENSE
+      - src: 'scripts/shims/{{ if eq .Os "windows" }}pdv.cmd{{ else }}pdv{{ end }}'
+        dst: "."
+        strip_parent: true
+        info:
+          mode: 0755
 
 checksum:
   name_template: "checksums.txt"

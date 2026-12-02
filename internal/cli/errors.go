@@ -55,6 +55,13 @@ func executeCommand(root *cobra.Command) int {
 	} else {
 		p := newPalette(cmd.ErrOrStderr())
 		fmt.Fprintf(cmd.ErrOrStderr(), "%s %v\n", p.paint(p.warn, "Error:"), err)
+		if code == "invalid_arguments" {
+			target := invokedCommandName()
+			if cmd.HasParent() {
+				target = target + " " + cmd.Name()
+			}
+			fmt.Fprintf(cmd.ErrOrStderr(), "%s\n", p.paint(p.dim, fmt.Sprintf("Run '%s ?' or '%s --help' to view available commands and usage.", target, target)))
+		}
 	}
 	return status
 }

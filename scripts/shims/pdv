@@ -1,0 +1,2 @@
+#!/bin/sh
+PORT_DETECTIVE_INVOKED_AS=pdv exec "$(dirname "$0")/port-detective" "$@"

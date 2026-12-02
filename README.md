@@ -30,6 +30,20 @@ port-detective kill 3000 --dry-run
 port-detective clean --dry-run
 ```
 
+Every command also works via the short alias `pdv` and concise subcommand aliases
+(`c`/`chk`, `s`/`ls`, `k`, `cl`, `w`, `ff`/`free`, `doc`, `up`, `comp`).
+Run `pdv`, `pdv ?`, `pdv /?`, or `pdv -?` (or `port-detective ?`) in `cmd` or any
+terminal to list all commands and aliases:
+
+```bash
+pdv                  # list all commands and short aliases
+pdv ?                # Windows cmd-style command overview (also: pdv /?, pdv -?)
+pdv c 3000           # short for: port-detective check 3000
+pdv s                # short for: port-detective scan
+pdv k 3000 --dry-run # short for: port-detective kill 3000 --dry-run
+pdv check ?          # show help for a specific command
+```
+
 Use `--json` for machine-readable output. CLI `kill` and `clean` ask for
 confirmation by default; `--dry-run` previews without acting. SDK and MCP process
 actions default to dry-run.
@@ -49,8 +63,9 @@ go build -o port-detective .
 ./port-detective check 3000
 ```
 
-On Windows, build with `go build -o port-detective.exe .` and run
-`.\port-detective.exe check 3000`. The current directory is usually absent from PATH.
+On Windows, build with `go build -o port-detective.exe .` (and optionally
+`go build -o pdv.exe ./cmd/pdv`) and run `.\port-detective.exe check 3000` or
+`.\pdv.exe ?`. The current directory is usually absent from PATH.
 Run the test suite with:
 
 ```bash
@@ -202,7 +217,7 @@ set `dryRun: false` only after reviewing the target. See the [Node.js client gui
   containers, WSL, and sandboxing.
 - The CLI release matrix targets Windows, macOS, and Ubuntu on amd64 and arm64
   (Go 1.25.5+, Python 3.9+, Node.js 22+).
-- Generate shell completions with `port-detective completion <bash|zsh|fish|powershell>`.
+- Generate shell completions for both `port-detective` and `pdv` with `port-detective completion <bash|zsh|fish|powershell>`.
 
 ## Documentation
 

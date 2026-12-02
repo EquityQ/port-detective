@@ -29,7 +29,7 @@ const {
   asyncFindFreePort,
   asyncDoctor,
 } = require("..");
-const { binaryRelativePath, platformPackageName } = require("../platform");
+const { binaryRelativePath, defaultAliasBinaryName, defaultBinaryName, platformPackageName } = require("../platform");
 
 test("validates ports before starting the CLI", () => {
   assert.throws(() => inspectPort(0), RangeError);
@@ -210,6 +210,35 @@ test("maps supported Node targets to platform package names", () => {
   assert.equal(platformPackageName("win32", "ia32"), null);
   assert.equal(binaryRelativePath("win32"), "bin/port-detective.exe");
   assert.equal(binaryRelativePath("linux"), "bin/port-detective");
+  assert.equal(defaultBinaryName("win32"), "port-detective.exe");
+  assert.equal(defaultBinaryName("linux"), "port-detective");
+  assert.equal(defaultAliasBinaryName("win32"), "pdv.exe");
+  assert.equal(defaultAliasBinaryName("linux"), "pdv");
+});
+
+test("exposes pdv short-command bin entry and forwards invocation context", (t) => {
+  const pkg = require("../package.json");
+  assert.equal(pkg.bin["port-detective"], "cli.js");
+  assert.equal(pkg.bin.pdv, "pdv.js");
+  assert.ok(pkg.files.includes("pdv.js"));
+
+  const record = path.join(fixtureRoot, "pdv-args.json");
+  const binaryPath = fixture(t, { SDK_TEST_ARGUMENTS: record });
+  const pdvScript = path.resolve(__dirname, "..", "pdv.js");
+  const cliScript = path.resolve(__dirname, "..", "cli.js");
+
+  const pdvOutput = execFileSync(process.execPath, [pdvScript, "check", "3000", "--json"], {
+    encoding: "utf8",
+    env: { ...process.env, PORT_DETECTIVE_BIN: binaryPath },
+  });
+  assert.equal(JSON.parse(pdvOutput).port, 3000);
+  assert.deepEqual(JSON.parse(fs.readFileSync(record, "utf8")), ["check", "3000", "--json"]);
+
+  const cliOutput = execFileSync(process.execPath, [cliScript, "--version"], {
+    encoding: "utf8",
+    env: { ...process.env, PORT_DETECTIVE_BIN: binaryPath },
+  });
+  assert.match(cliOutput, /1\.6\.1/);
 });
 
 test("supports protocol, preset, previewId, wait, find-free, and doctor workflows", async (t) => {

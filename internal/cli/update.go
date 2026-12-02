@@ -63,8 +63,9 @@ func newUpdateCommand(opts *options) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "update",
-		Short: "Check for or install a newer port-detective release",
+		Use:     "update",
+		Aliases: []string{"up"},
+		Short:   "Check for or install a newer port-detective release",
 		Long: strings.Join([]string{
 			"Check GitHub Releases for a newer port-detective CLI binary and optionally",
 			"download, verify (SHA-256), and install it in place.",

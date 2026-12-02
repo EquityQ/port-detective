@@ -38,14 +38,22 @@ func NewRootCommandWithInspector(inspector *core.Inspector) *cobra.Command {
 
 	root := &cobra.Command{
 		Use:     "port-detective",
+		Aliases: []string{shortCommandName},
 		Version: version.Value,
 		Short:   "Local Port Detective and Process Diagnostic Tool",
 		Long: strings.Join([]string{
-			"port-detective —— Local Port Detective & Process Diagnostic CLI",
+			"port-detective (alias: pdv) —— Local Port Detective & Process Diagnostic CLI",
 			"",
 			"Instantly inspect ports, detect owning processes, identify project frameworks,",
 			"and safely release the processes holding them.",
 			"Native MCP server support for AI Agents (Claude Code / Cursor / Windsurf).",
+		}, "\n"),
+		Example: strings.Join([]string{
+			"  pdv check 3000                 Inspect TCP port 3000 (short: pdv c 3000)",
+			"  pdv scan                       Scan default dev ports (short: pdv s)",
+			"  pdv kill 3000 --dry-run        Preview releasing port 3000 (short: pdv k 3000 --dry-run)",
+			"  pdv clean --dry-run            Preview cleaning current project ports",
+			"  pdv check ?                    Show help for a specific command",
 		}, "\n"),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -66,6 +74,18 @@ func NewRootCommandWithInspector(inspector *core.Inspector) *cobra.Command {
 		newMCPCommand(opts),
 	)
 	root.AddCommand(newCompletionCommand(root))
+	root.InitDefaultHelpCmd()
+	for _, sub := range root.Commands() {
+		if sub.Name() == "help" {
+			sub.Aliases = append([]string(nil), helpCommandAliases...)
+			break
+		}
+	}
+	root.InitDefaultHelpFlag()
+	if helpFlag := root.Flags().Lookup("help"); helpFlag != nil {
+		helpFlag.Usage = "help for port-detective (also: ?, /?, -?)"
+	}
+	root.SetUsageTemplate(cliUsageTemplate)
 	return root
 }
 
@@ -76,6 +96,7 @@ func Execute() {
 // ExecuteWithInspector runs the CLI with an explicitly injected Inspector.
 func ExecuteWithInspector(inspector *core.Inspector) {
 	root := NewRootCommandWithInspector(inspector)
+	root.SetArgs(normalizeHelpArgs(os.Args[1:]))
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	root.SetContext(ctx)
@@ -88,8 +109,9 @@ func ExecuteWithInspector(inspector *core.Inspector) {
 // separate installation-time tool.
 func newCompletionCommand(root *cobra.Command) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "completion <bash|zsh|fish|powershell>",
-		Short: "Generate a shell completion script",
+		Use:     "completion <bash|zsh|fish|powershell>",
+		Aliases: []string{"comp"},
+		Short:   "Generate a shell completion script",
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) != 1 {
 				return fmt.Errorf("a shell is required: bash, zsh, fish, or powershell")
@@ -102,18 +124,25 @@ func newCompletionCommand(root *cobra.Command) *cobra.Command {
 			}
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			switch strings.ToLower(args[0]) {
+			shell := strings.ToLower(args[0])
+			out := stdout(cmd)
+			var err error
+			switch shell {
 			case "bash":
-				return root.GenBashCompletionV2(stdout(cmd), true)
+				err = root.GenBashCompletionV2(out, true)
 			case "zsh":
-				return root.GenZshCompletion(stdout(cmd))
+				err = root.GenZshCompletion(out)
 			case "fish":
-				return root.GenFishCompletion(stdout(cmd), true)
+				err = root.GenFishCompletion(out, true)
 			case "powershell":
-				return root.GenPowerShellCompletion(stdout(cmd))
+				err = root.GenPowerShellCompletion(out)
 			default:
 				return fmt.Errorf("unreachable shell %q", args[0])
 			}
+			if err != nil {
+				return err
+			}
+			return writeAliasCompletion(out, shell)
 		},
 	}
 	return cmd

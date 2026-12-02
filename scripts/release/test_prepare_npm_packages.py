@@ -66,6 +66,13 @@ class PrepareNpmPackagesTests(unittest.TestCase):
                 self.assertEqual(metadata["os"], [platform])
                 self.assertEqual(metadata["cpu"], [arch])
                 self.assertEqual(
+                    metadata["bin"],
+                    {
+                        "port-detective": f"bin/{binary_name}",
+                        "pdv": f"bin/{binary_name}",
+                    },
+                )
+                self.assertEqual(
                     (package_dir / "bin" / binary_name).read_bytes(),
                     f"binary-{goos}-{goarch}".encode("ascii"),
                 )

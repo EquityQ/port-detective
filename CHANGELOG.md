@@ -5,7 +5,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-No additional changes are recorded after v1.6.0.
+### Added
+
+- Short command support: added `pdv` binary alias across npm (`bin.pdv` / `pdv.js` and
+  platform packages), Go (`cmd/pdv`), release archive shims (`scripts/shims/pdv.cmd` and
+  `scripts/shims/pdv`), SDK fallback resolution, and shell completions (`bash`, `zsh`,
+  `fish`, `powershell`), plus short subcommand aliases (`c`/`chk`, `s`/`ls`, `k`, `cl`,
+  `w`, `ff`/`free`, `doc`, `up`, `comp`, `h`).
+- Windows `cmd`-friendly help and command discovery: running `port-detective` or `pdv`
+  bare, or with `?`, `/?`, `-?`, full-width `？`, `/h`, or `/help` (at root or before/after
+  any subcommand), prints the aligned command overview with aliases and examples.
 
 ## [1.6.0] - 2026-11-27
 

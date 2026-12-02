@@ -9,6 +9,13 @@ contract.
 
 ## CLI
 
+Every CLI command can be invoked as either `port-detective` or the short alias
+`pdv` (exposed by the npm package, `cmd/pdv`, and release archive shims).
+Running `port-detective` / `pdv` without arguments—or with `?`, `/?`, `-?`,
+`？`, `/h`, `/help`, `-h`, `--help`, or `help`—prints the full command overview
+with short aliases; pass `?` / `/?` / `-?` before or after a subcommand
+(for example `pdv check ?` or `pdv /? scan`) for command-specific help.
+
 The global `--json` flag may appear before or after a subcommand. Other flags
 belong to the commands listed below:
 
@@ -33,18 +40,18 @@ belong to the commands listed below:
 | `--force` | Reinstall even if already up to date, or bypass `npm` / Python SDK managed-installation protection in `update`. |
 | `--to-version` | Target an explicit `X.Y.Z` release in `update` instead of the latest release. |
 
-| Command | Behavior and result |
-| --- | --- |
-| `check <port>` | Inspect TCP or UDP port `1-65535`; returns one `PortDiagnostic` (including `bind_addresses`), or repeated diagnostics with `--watch`. |
-| `scan` | Scan `DefaultDevPorts`, `--ports`, or `--preset` over TCP (default) or UDP (`--protocol udp`); returns only occupied ports as a sorted `PortDiagnostic[]`. |
-| `kill <port>` | CLI asks for confirmation by default; `--dry-run` previews, `--yes` executes without a prompt. Destructive JSON requires `--yes`. `--dry-run` emits a `preview_id` (in both JSON and terminal output); pass it back with `--preview-id` across CLI invocations to bind execution to the exact previewed process. |
-| `clean` | Discover all visible TCP listeners and match the resolved project. `--ports` limits discovery; an explicitly empty `--ports` is rejected rather than widened. Show targets before confirmation; `--dry-run` previews (emitting a `preview_id` in terminal mode). Destructive JSON requires `--yes`. Accepts `--preview-id` to validate and act only on a previously previewed target set. |
-| `wait <port>` | Poll until `--state` matches or `--timeout` expires; return the matching diagnostic. An open TCP port does not prove application readiness, and `--state free` never accepts an `undetermined` degraded result. |
-| `find-free` | Suggest a bindable TCP loopback port in the candidate range; the result is a snapshot, not a reservation. |
-| `doctor` | Report local CLI version, binary location, OS/architecture, working directory, and temporary-listener process visibility with troubleshooting hints. |
-| `update` | Check GitHub Releases (`--check` or `--dry-run`) or download, SHA-256 verify, and atomically replace the standalone CLI binary (`--yes` required for non-preview `--json`, optional `--force`, `--to-version`, `--timeout`); refuses managed `npm` or Python SDK installs unless `--force` is set. |
-| `mcp` | Start the Stdio MCP server with JSON-RPC only on stdout. |
-| `completion <shell>` | Write a Bash, Zsh, Fish, or PowerShell completion script to stdout. |
+| Command | Short aliases | Behavior and result |
+| --- | --- | --- |
+| `check <port>` | `c`, `chk` | Inspect TCP or UDP port `1-65535`; returns one `PortDiagnostic` (including `bind_addresses`), or repeated diagnostics with `--watch`. |
+| `scan` | `s`, `ls` | Scan `DefaultDevPorts`, `--ports`, or `--preset` over TCP (default) or UDP (`--protocol udp`); returns only occupied ports as a sorted `PortDiagnostic[]`. |
+| `kill <port>` | `k` | CLI asks for confirmation by default; `--dry-run` previews, `--yes` executes without a prompt. Destructive JSON requires `--yes`. `--dry-run` emits a `preview_id` (in both JSON and terminal output); pass it back with `--preview-id` across CLI invocations to bind execution to the exact previewed process. |
+| `clean` | `cl` | Discover all visible TCP listeners and match the resolved project. `--ports` limits discovery; an explicitly empty `--ports` is rejected rather than widened. Show targets before confirmation; `--dry-run` previews (emitting a `preview_id` in terminal mode). Destructive JSON requires `--yes`. Accepts `--preview-id` to validate and act only on a previously previewed target set. |
+| `wait <port>` | `w` | Poll until `--state` matches or `--timeout` expires; return the matching diagnostic. An open TCP port does not prove application readiness, and `--state free` never accepts an `undetermined` degraded result. |
+| `find-free` | `ff`, `free` | Suggest a bindable TCP loopback port in the candidate range; the result is a snapshot, not a reservation. |
+| `doctor` | `doc` | Report local CLI version, binary location, OS/architecture, working directory, and temporary-listener process visibility with troubleshooting hints. |
+| `update` | `up` | Check GitHub Releases (`--check` or `--dry-run`) or download, SHA-256 verify, and atomically replace the standalone CLI binary (`--yes` required for non-preview `--json`, optional `--force`, `--to-version`, `--timeout`); refuses managed `npm` or Python SDK installs unless `--force` is set. |
+| `mcp` | — | Start the Stdio MCP server with JSON-RPC only on stdout. |
+| `completion <shell>` | `comp` | Write a Bash, Zsh, Fish, or PowerShell completion script to stdout (registers completions for both `port-detective` and `pdv`). |
 
 Defaults: `wait` uses `--state open --timeout 30s --interval 250ms`;
 `check --watch` uses `--interval 1s`; `find-free` searches `3000-3100`.

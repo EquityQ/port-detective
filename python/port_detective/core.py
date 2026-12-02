@@ -148,7 +148,7 @@ def _remember_binary(binary: str) -> None:
 
 def _accept_cli_version(binary: str, output: str, identity: Optional[tuple]) -> None:
     match = re.fullmatch(
-        r"(?:port-detective(?:\.exe)? version )?v?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?",
+        r"(?:(?:port-detective|pdv)(?:\.exe)? version )?v?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?",
         output.strip(),
     )
     expected = _release_version()
@@ -223,7 +223,7 @@ def find_binary(
             return external(str(path))
         raise PortDetectiveNotFoundError(f"Binary in PORT_DETECTIVE_BIN not found: {env_path}")
 
-    which_path = shutil.which("port-detective")
+    which_path = shutil.which("port-detective") or shutil.which("pdv")
     if which_path:
         return external(which_path)
 
@@ -231,8 +231,12 @@ def find_binary(
     candidates = [
         Path.cwd() / "port-detective",
         Path.cwd() / "port-detective.exe",
+        Path.cwd() / "pdv",
+        Path.cwd() / "pdv.exe",
         Path(__file__).resolve().parent.parent.parent / "port-detective",
         Path(__file__).resolve().parent.parent.parent / "port-detective.exe",
+        Path(__file__).resolve().parent.parent.parent / "pdv",
+        Path(__file__).resolve().parent.parent.parent / "pdv.exe",
     ]
     for c in candidates:
         if c.is_file():

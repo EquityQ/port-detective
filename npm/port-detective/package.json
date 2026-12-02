@@ -5,7 +5,8 @@
   "license": "MIT",
   "main": "index.js",
   "bin": {
-    "port-detective": "cli.js"
+    "port-detective": "cli.js",
+    "pdv": "pdv.js"
   },
   "types": "index.d.ts",
   "exports": {
@@ -18,6 +19,7 @@
   "files": [
     "index.js",
     "cli.js",
+    "pdv.js",
     "platform.js",
     "lib",
     "index.d.ts",

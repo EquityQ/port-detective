@@ -12,10 +12,11 @@ type doctorReport = core.DoctorReport
 
 func newDoctorCommand(opts *options) *cobra.Command {
 	return &cobra.Command{
-		Use:   "doctor",
-		Short: "Diagnose binary, project path, and local listener visibility",
-		Long:  "Show runtime details and inspect a temporary local TCP listener. Permission and namespace limitations are reported with next steps. This checks listener visibility, not application protocol readiness.",
-		Args:  cobra.NoArgs,
+		Use:     "doctor",
+		Aliases: []string{"doc"},
+		Short:   "Diagnose binary, project path, and local listener visibility",
+		Long:    "Show runtime details and inspect a temporary local TCP listener. Permission and namespace limitations are reported with next steps. This checks listener visibility, not application protocol readiness.",
+		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			report, err := opts.inspector.RunDoctor(cmd.Context(), "", "", version.Value)
 			if err != nil {

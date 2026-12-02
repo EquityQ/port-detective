@@ -20,8 +20,9 @@ func newKillCommand(opts *options) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "kill <port>",
-		Short: "Terminate the process occupying a port",
+		Use:     "kill <port>",
+		Aliases: []string{"k"},
+		Short:   "Terminate the process occupying a port",
 		Long: strings.Join([]string{
 			"Terminate the process occupying a TCP or UDP port.",
 			"",

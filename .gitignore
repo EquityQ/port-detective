@@ -1,6 +1,8 @@
 # ===== Build artifacts =====
 /port-detective
 /port-detective.exe
+/pdv
+/pdv.exe
 *.exe
 *.dll
 *.so

@@ -52,6 +52,7 @@ func newWaitCommand(opts *options) *cobra.Command {
 	var timeout, interval time.Duration
 	cmd := &cobra.Command{
 		Use:     "wait <port>",
+		Aliases: []string{"w"},
 		Short:   "Wait for a TCP port to become open or free",
 		Long:    "Wait for TCP occupancy with a deadline. An open TCP port does not prove application readiness.",
 		Example: "  port-detective wait 3000 --state open --timeout 30s\n  port-detective wait 3000 --state free --timeout 10s --json",
@@ -97,6 +98,7 @@ func newFindFreeCommand(opts *options) *cobra.Command {
 	var from, to int
 	cmd := &cobra.Command{
 		Use:     "find-free",
+		Aliases: []string{"ff", "free"},
 		Short:   "Find a currently bindable loopback TCP port",
 		Long:    "Find the first TCP port bindable on IPv4 and supported IPv6 loopback. The listener is closed before returning: the result is a snapshot, not a reservation, and says nothing about other interface bindings.",
 		Example: "  port-detective find-free --from 3000 --to 3010\n  port-detective find-free --from 8000 --to 8100 --json",

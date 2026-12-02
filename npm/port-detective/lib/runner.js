@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawn, spawnSync } = require("node:child_process");
-const { defaultBinaryName, resolveBundledBinary } = require("../platform");
+const { defaultBinaryName, defaultAliasBinaryName, resolveBundledBinary } = require("../platform");
 const {
   PortDetectiveNotFoundError,
   PortDetectiveVersionError,
@@ -48,15 +48,20 @@ function resolveBinary(binaryPath) {
     }
   }
   const directories = (process.env.PATH || process.env.Path || "").split(path.delimiter);
-  for (const directory of directories) {
-    const executable = path.resolve(directory, candidate);
-    try {
-      if (fs.statSync(executable).isFile()) {
-        fs.accessSync(executable, fs.constants.X_OK);
-        return executable;
+  const pathCandidates = configured || bundled
+    ? [candidate]
+    : [candidate, defaultAliasBinaryName()];
+  for (const name of pathCandidates) {
+    for (const directory of directories) {
+      const executable = path.resolve(directory, name);
+      try {
+        if (fs.statSync(executable).isFile()) {
+          fs.accessSync(executable, fs.constants.X_OK);
+          return executable;
+        }
+      } catch {
+        // Try the next PATH entry; spawn reports a typed not-found error if absent.
       }
-    } catch {
-      // Try the next PATH entry; spawn reports a typed not-found error if absent.
     }
   }
   return candidate;
@@ -78,7 +83,7 @@ function versionCached(config) {
 
 function acceptVersion(config, result, identity) {
   const output = result.stdout.trim();
-  const match = /^(?:port-detective(?:\.exe)? version )?v?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?$/.exec(output);
+  const match = /^(?:(?:port-detective|pdv)(?:\.exe)? version )?v?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?$/.exec(output);
   const expected = SDK_VERSION.split(".").slice(0, 2).join(".");
   if (!match || `${match[1]}.${match[2]}` !== expected) {
     throw new PortDetectiveVersionError(

@@ -33,8 +33,9 @@ func newCleanCommand(opts *options) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "clean",
-		Short: "Clean project-scoped development port processes",
+		Use:     "clean",
+		Aliases: []string{"cl"},
+		Short:   "Clean project-scoped development port processes",
 		Long: strings.Join([]string{
 			"Discover local TCP listeners belonging to the selected project, show targets, then confirm termination.",
 			"The project defaults to the nearest manifest above the current directory. Use --ports to limit discovery.",

@@ -85,7 +85,10 @@ def write_platform_package(
             "description": f"Platform CLI binary for port-detective ({goos}/{goarch}).",
             "license": "MIT",
             "files": ["bin", "README.md", "LICENSE"],
-            "bin": {"port-detective": f"bin/{binary_name}"},
+            "bin": {
+                "port-detective": f"bin/{binary_name}",
+                "pdv": f"bin/{binary_name}",
+            },
             "os": [platform],
             "cpu": [arch],
             "engines": {"node": ">=22"},

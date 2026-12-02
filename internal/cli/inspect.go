@@ -17,9 +17,10 @@ func newCheckCommand(opts *options) *cobra.Command {
 	var interval time.Duration
 	var protocol string
 	cmd := &cobra.Command{
-		Use:   "check <port>",
-		Short: "Inspect a port and its owning process",
-		Long:  "Inspect a TCP or UDP port and report its listener, bind addresses, process, framework, and resource usage. With --watch --json, emit compact newline-delimited JSON (NDJSON). Port occupancy does not prove application readiness.",
+		Use:     "check <port>",
+		Aliases: []string{"c", "chk"},
+		Short:   "Inspect a port and its owning process",
+		Long:    "Inspect a TCP or UDP port and report its listener, bind addresses, process, framework, and resource usage. With --watch --json, emit compact newline-delimited JSON (NDJSON). Port occupancy does not prove application readiness.",
 		Example: strings.Join([]string{
 			"  port-detective check 8080",
 			"  port-detective check 5353 --protocol udp",
@@ -154,8 +155,9 @@ func newScanCommand(opts *options) *cobra.Command {
 	var portsStr, preset, projectPath, protocol string
 
 	cmd := &cobra.Command{
-		Use:   "scan",
-		Short: "Concurrently scan occupied ports",
+		Use:     "scan",
+		Aliases: []string{"s", "ls"},
+		Short:   "Concurrently scan occupied ports",
 		Long: strings.Join([]string{
 			"Concurrently scan local TCP or UDP ports.",
 			"",

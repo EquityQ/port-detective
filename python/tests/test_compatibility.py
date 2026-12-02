@@ -72,6 +72,12 @@ class TestCompatibility(FixtureMixin, unittest.TestCase):
         with patch("port_detective.core.shutil.which", return_value=str(self.binary)):
             with self.assertRaises(PortDetectiveVersionError):
                 find_binary()
+        with patch(
+            "port_detective.core.shutil.which",
+            side_effect=lambda name: str(self.binary) if name == "pdv" else None,
+        ):
+            with self.assertRaises(PortDetectiveVersionError):
+                find_binary()
         previous = Path.cwd()
         try:
             os.chdir(self.directory.name)

@@ -46,14 +46,16 @@ SDK `1.6.x` accepts CLI `1.6.x`, including `1.6.0-dev`, and rejects CLI `1.5.x`.
 versions raise `PortDetectiveVersionError` with the resolved executable and repair
 instructions. Successful checks are cached until that file's identity changes.
 
-The published package also exposes the CLI command through npm:
+The published package also exposes both `port-detective` and the short `pdv`
+command through npm:
 
 ```bash
 npx --no-install port-detective check 3000
-npx --no-install port-detective scan --ports 3000,8080
+npx --no-install pdv c 3000
+npx --no-install pdv ?
 ```
 
-After installation, `port-detective` is available from npm scripts and
+After installation, `port-detective` and `pdv` are available from npm scripts and
 `node_modules/.bin`. `PORT_DETECTIVE_BIN` overrides the bundled platform binary;
 without that override, the wrapper uses its bundled binary and then falls back to
 a CLI on `PATH`.

@@ -20,6 +20,10 @@ function defaultBinaryName(platform = process.platform) {
   return platform === "win32" ? "port-detective.exe" : "port-detective";
 }
 
+function defaultAliasBinaryName(platform = process.platform) {
+  return platform === "win32" ? "pdv.exe" : "pdv";
+}
+
 function resolveBundledBinary() {
   const packageName = platformPackageName();
   if (!packageName) return null;
@@ -37,5 +41,6 @@ module.exports = {
   platformPackageName,
   binaryRelativePath,
   defaultBinaryName,
+  defaultAliasBinaryName,
   resolveBundledBinary,
 };
