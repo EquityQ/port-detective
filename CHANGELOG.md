@@ -5,7 +5,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-No additional changes are recorded after v1.7.0.
+### Changed
+
+- Streamlined repository structure to a minimal layout: consolidated `internal/cli` from 15
+  to 8 cohesive source files, flattened verification scripts directly under `scripts/` (merging
+  MCP acceptance checks into `scripts/verify_mcp.py` and manifest/drift verification into
+  `scripts/verify_api_reference.py`, removing orphaned `scripts/demo/`), and merged the
+  duplicate Python CLI integration workflow into `.github/workflows/python.yml`.
+- Deduplicated and tightened `README.md`, `docs/API_REFERENCE.md`, `CONTRIBUTING.md`,
+  `SECURITY.md`, `python/README.md`, and `npm/port-detective/README.md`, keeping
+  `docs/API_REFERENCE.md` as the single contract source of truth.
 
 ## [1.7.0] - 2026-12-02
 

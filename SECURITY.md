@@ -2,26 +2,26 @@
 
 ## Supported Versions
 
-Security fixes target the latest published release and the active development line.
-Upgrade before reporting an issue against an older release.
+Security fixes target the latest published release and `main`. Upgrade before reporting against an older release.
 
 | Version | Security fixes |
 | --- | --- |
-| `v1.7.0` | Supported |
-| Active development line | Supported |
-| `v0.1.0-assignment` and older | Best effort |
+| `1.7.x` | Supported |
+| `main` | Supported |
+| `< 1.7` | Unsupported |
 
 ## Reporting a Vulnerability
 
-Use a [private GitHub Security Advisory](https://github.com/EquityQ/port-detective/security/advisories/new).
-Do not open a public issue or include exploit details in a pull request. Include the
-affected version, OS and architecture, installation method, reproduction steps, and
-impact. Remove credentials, tokens, and private paths.
+Report vulnerabilities through a [private GitHub Security Advisory](https://github.com/EquityQ/port-detective/security/advisories/new).
+Do not open a public issue or include exploit details in pull requests. Include the affected
+version, OS/architecture, install method, reproduction steps, and impact, with credentials
+and private paths removed.
 
-The repository publishes signed `v1.7.0` artifacts. Verify checksums, signatures, and
-provenance before using a release in deployed automation.
+Release artifacts are published with SHA-256 checksums, Sigstore bundles, and build provenance.
+Verify checksums and signatures before deploying release binaries in automation.
 
 ## Safety
 
-The tool can inspect process metadata and terminate a process after explicit user
-confirmation. Test termination only against disposable local processes.
+`port-detective` inspects local process metadata and terminates processes only after explicit
+confirmation (`--yes` or `dry_run=false` with a valid `preview_id`). Test termination only
+against disposable local processes.

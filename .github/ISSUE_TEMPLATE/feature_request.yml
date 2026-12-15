@@ -26,6 +26,7 @@ body:
         - CLI
         - MCP server
         - Python SDK
+        - Node.js client
         - Core detection
         - Documentation
         - Release tooling

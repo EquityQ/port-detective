@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const net = require("node:net");
-const clientPath = process.env.PORT_DETECTIVE_NODE_MODULE || "../../npm/port-detective";
+const clientPath = process.env.PORT_DETECTIVE_NODE_MODULE || "../npm/port-detective";
 const {
   asyncDoctor,
   asyncFindFreePort,

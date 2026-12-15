@@ -1,44 +1,59 @@
 # Contributing
 
-Read the [Code of Conduct](CODE_OF_CONDUCT.md) and [API reference](docs/API_REFERENCE.md)
-before changing the project.
+Read the [Code of Conduct](CODE_OF_CONDUCT.md) and [API Reference](docs/API_REFERENCE.md) before contributing.
 
-## Architecture
+## Repository Layout
+
+```text
+├── main.go                 # port-detective CLI entry point
+├── cmd/pdv/main.go         # pdv short-name CLI entry point
+├── internal/
+│   ├── core/               # Port probing, scanning, preview tokens, safe termination, workflows
+│   ├── fingerprint/        # Multi-language project & framework detection
+│   ├── cli/                # Cobra CLI commands, help normalization, terminal rendering
+│   ├── mcpserver/          # MCP Stdio server wrapping internal/core
+│   ├── updater/            # SHA-256-verified self-updater
+│   └── version/            # Build version injected via ldflags
+├── python/                 # Python SDK (PyPI: port-detective)
+├── npm/port-detective/     # Node.js client & CLI wrapper (npm: port-detective)
+├── docs/API_REFERENCE.md   # Stable CLI, JSON, and MCP contract
+├── scripts/                # Quality, API-parity, MCP, SDK-integration, release & shim scripts
+└── testdata/sdk-cli/       # Fixture CLI binary used by Python/Node SDK tests
+```
+
+## Architecture Rules
 
 1. `internal/core` must not import Cobra or MCP packages.
 2. MCP stdout is reserved for JSON-RPC; diagnostics go to stderr.
-3. Cross-platform code must use `gopsutil/v3` and the standard library instead of
-   shelling out to `netstat`, `lsof`, or `kill`.
+3. Cross-platform probes use `gopsutil/v3` and the Go standard library (no shelling out to `netstat`, `lsof`, or `kill`).
 4. Permission-limited process metadata must degrade gracefully.
 
-## Local checks
+## Local Checks
 
-Requirements: Go 1.25+, Python 3.9+, and Node.js 22+ when changing the SDKs.
+Requirements: Go 1.25.5+, Python 3.9+, and Node.js 22+ when changing the SDKs.
 
-Run the unified local verification suite:
+Run the unified verification suite:
 
 ```bash
-python scripts/quality/run_checks.py
+python scripts/run_checks.py
 ```
 
-Or run individual checks directly:
+Or run individual checks:
 
 ```bash
 go build ./...
 go test -race ./...
 go vet ./...
 gofmt -l .
+python scripts/verify_api_reference.py
+python scripts/verify_mcp.py
 python -m unittest discover -s python/tests -v
 npm test --prefix npm/port-detective
-python scripts/quality/verify_api_reference.py
 ```
 
-For MCP changes, build the CLI and run the scripts in `scripts/mcp/`. Use a temporary
-local listener for process-action tests.
+Use disposable local listeners for process-action tests.
 
-## Commits and pull requests
+## Commits and Pull Requests
 
-Use [Conventional Commits](https://www.conventionalcommits.org/), for example
-`fix(cli): preserve JSON output`. Explain compatibility impact for code, CI, release,
-or documentation changes. Do not claim a release is available until its tag and
-artifacts have been published and verified.
+Use [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `fix(cli): preserve JSON output`).
+Note compatibility impact when changing CLI flags, JSON fields, MCP tools, or CI/release workflows.

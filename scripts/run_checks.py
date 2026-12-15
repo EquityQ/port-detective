@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 NODE_DIR = ROOT / "npm" / "port-detective"
 
 
@@ -104,18 +104,8 @@ def run_mcp_acceptance(go_bin: str, go_env: dict[str, str]) -> None:
         mcp_env = go_env.copy()
         mcp_env["PORT_DETECTIVE_BIN"] = str(binary_path)
         run_step(
-            "MCP handshake acceptance check",
-            [sys.executable, "scripts/mcp/verify_handshake.py"],
-            env=mcp_env,
-        )
-        run_step(
-            "MCP tools acceptance check",
-            [sys.executable, "scripts/mcp/verify_tools.py"],
-            env=mcp_env,
-        )
-        run_step(
-            "MCP stdout purity acceptance check",
-            [sys.executable, "scripts/mcp/verify_stdout_purity.py"],
+            "MCP acceptance checks",
+            [sys.executable, "scripts/verify_mcp.py"],
             env=mcp_env,
         )
     finally:
@@ -185,7 +175,7 @@ def main() -> int:
 
     run_step(
         "API reference drift check",
-        [sys.executable, "scripts/quality/verify_api_reference.py"],
+        [sys.executable, "scripts/verify_api_reference.py"],
         env=go_env,
     )
 

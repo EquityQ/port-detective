@@ -105,4 +105,4 @@ jobs:
           done
           unset PORT_DETECTIVE_BIN
           export PORT_DETECTIVE_NODE_MODULE="$install_root/node_modules/port-detective"
-          node scripts/integration/verify_node_cli.js
+          node scripts/verify_node_cli.js

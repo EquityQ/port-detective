@@ -75,10 +75,7 @@ jobs:
         shell: bash
         env:
           PORT_DETECTIVE_BIN: ${{ github.workspace }}/port-detective
-        run: |
-          python scripts/mcp/verify_handshake.py
-          python scripts/mcp/verify_tools.py
-          python scripts/mcp/verify_stdout_purity.py
+        run: python scripts/verify_mcp.py
 
       - name: Validate GoReleaser configuration
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0

@@ -17,11 +17,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Generate CLI and MCP API inventory
-        run: python scripts/quality/generate_api_reference.py --output "$RUNNER_TEMP/api-reference.json"
-
-      - name: Check CLI and MCP API reference
-        run: python scripts/quality/verify_api_reference.py
+      - name: Verify CLI and MCP API reference
+        run: python scripts/verify_api_reference.py --emit-manifest json --output "$RUNNER_TEMP/api-reference.json"
 
   test:
     name: Test on ${{ matrix.os }} (Go ${{ matrix.go }})
@@ -72,7 +69,7 @@ jobs:
           cache: true
 
       - name: Check package coverage thresholds
-        run: bash scripts/quality/check_go_coverage.sh
+        run: bash scripts/check_go_coverage.sh
 
       - name: Publish Go coverage report
         if: always()

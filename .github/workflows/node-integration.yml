@@ -11,7 +11,7 @@ on:
       - "main.go"
       - "npm/**"
       - "testdata/sdk-cli/**"
-      - "scripts/integration/verify_node_cli.js"
+      - "scripts/verify_node_cli.js"
       - ".github/workflows/node-integration.yml"
   pull_request:
     paths:
@@ -22,7 +22,7 @@ on:
       - "main.go"
       - "npm/**"
       - "testdata/sdk-cli/**"
-      - "scripts/integration/verify_node_cli.js"
+      - "scripts/verify_node_cli.js"
       - ".github/workflows/node-integration.yml"
   workflow_dispatch:
 
@@ -87,4 +87,4 @@ jobs:
           echo "PORT_DETECTIVE_BIN=$GITHUB_WORKSPACE/$output" >> "$GITHUB_ENV"
 
       - name: Exercise the client against the CLI
-        run: node scripts/integration/verify_node_cli.js
+        run: node scripts/verify_node_cli.js

@@ -4,16 +4,29 @@ on:
   push:
     branches: [main]
     paths:
+      - "*.go"
+      - "go.mod"
+      - "go.sum"
+      - "internal/**"
+      - "main.go"
       - "python/**"
       - "testdata/sdk-cli/**"
+      - "scripts/verify_python_cli.py"
       - "scripts/release/**"
       - ".github/workflows/python.yml"
   pull_request:
     paths:
+      - "*.go"
+      - "go.mod"
+      - "go.sum"
+      - "internal/**"
+      - "main.go"
       - "python/**"
       - "testdata/sdk-cli/**"
+      - "scripts/verify_python_cli.py"
       - "scripts/release/**"
       - ".github/workflows/python.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -58,11 +71,11 @@ jobs:
           cache: pip
           cache-dependency-path: python/pyproject.toml
 
-      - name: Set up Go for CLI compatibility fixtures
+      - name: Set up Go for CLI fixtures and integration
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.25.x"
-          cache: false
+          cache: true
 
       - name: Install test tools
         run: python -m pip install --upgrade pip pytest pytest-asyncio build "coverage>=7.6,<8" "mypy>=1.10,<2"
@@ -99,3 +112,20 @@ jobs:
       - name: Install wheel smoke test
         run: >-
           python -c "import glob, os, subprocess, sys, tempfile; wheels = glob.glob('dist/*.whl'); assert len(wheels) == 1, wheels; target = tempfile.mkdtemp(prefix='port-detective-smoke-'); subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--quiet', '--target', target, wheels[0]]); env = os.environ.copy(); env['PYTHONPATH'] = target; subprocess.check_call([sys.executable, '-c', 'import port_detective; print(port_detective.__version__)'], cwd=target, env=env)"
+
+      - name: Build matching CLI for integration test
+        working-directory: .
+        shell: bash
+        run: |
+          output="port-detective"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            output="port-detective.exe"
+          fi
+          go build -o "$output" .
+          echo "PORT_DETECTIVE_BIN=$GITHUB_WORKSPACE/$output" >> "$GITHUB_ENV"
+
+      - name: Exercise Python SDK against built CLI
+        working-directory: .
+        run: |
+          python -m pip install --no-deps -e ./python
+          python scripts/verify_python_cli.py

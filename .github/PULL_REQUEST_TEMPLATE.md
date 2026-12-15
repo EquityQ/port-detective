@@ -4,11 +4,8 @@
 
 ## Validation
 
-- [ ] `go build ./...`
-- [ ] `go test -race ./...`
-- [ ] `go vet ./...`
-- [ ] `gofmt` check
-- [ ] Python tests, when `python/` changed
+- [ ] `python scripts/run_checks.py` (or targeted Go / Python / Node.js checks)
+- [ ] `go test -race ./...` and `gofmt` clean
 
 ## Review checklist
 

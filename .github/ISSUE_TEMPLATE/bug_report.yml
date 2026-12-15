@@ -13,8 +13,8 @@ body:
     id: version
     attributes:
       label: Version
-      description: CLI or Python SDK version.
-      placeholder: v1.1.1
+      description: CLI, MCP, Python SDK, or Node.js client version.
+      placeholder: v1.7.0
     validations:
       required: true
   - type: input
@@ -29,7 +29,7 @@ body:
     id: reproduction
     attributes:
       label: Reproduction steps
-      description: Include the exact command or minimal Python snippet and sanitized output.
+      description: Include the exact command or minimal snippet and sanitized output.
       placeholder: |
         1. Run ...
         2. Observe ...

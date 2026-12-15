@@ -1,103 +1,78 @@
 # CLI and MCP API Reference
 
-Revision: **v1.7.0**, released 2026-12-02. Published CLI and SDK packages use
-the same major/minor compatibility contract.
-
-Keep the CLI, Python SDK, and Node.js client on the same reviewed commit or release.
-The implementation inventory is generated during CI; this page is the stable behavior
-contract.
+Contract revision: **v1.7.0**. Published CLI and SDK packages share the same
+`major.minor` compatibility line (`1.7.x` SDK requires `1.7.x` CLI).
 
 ## CLI
 
-Every CLI command can be invoked as either `port-detective` or the short alias
-`pdv` (exposed by the npm package, `cmd/pdv`, and release archive shims).
-Running `port-detective` / `pdv` without arguments—or with `?`, `/?`, `-?`,
-`？`, `/h`, `/help`, `-h`, `--help`, or `help`—prints the full command overview
-with short aliases; pass `?` / `/?` / `-?` before or after a subcommand
-(for example `pdv check ?` or `pdv /? scan`) for command-specific help.
+Every command works as `port-detective` or `pdv` (via npm, `cmd/pdv`, and release archive shims).
+Bare invocation or `?`, `/?`, `-?`, `？`, `/h`, `/help`, `-h`, `--help`, `help` prints the command
+overview; pass `?` before or after any subcommand (e.g. `pdv check ?`) for command help.
 
-The global `--json` flag may appear before or after a subcommand. Other flags
-belong to the commands listed below:
+The global `--json` flag may appear before or after a subcommand.
+
+### Commands
+
+| Command | Aliases | Behavior |
+| --- | --- | --- |
+| `check <port>` | `c`, `chk` | Inspect TCP or UDP port `1-65535`; returns one `PortDiagnostic` (with `bind_addresses`), or NDJSON stream with `--watch --json`. |
+| `scan` | `s`, `ls` | Scan `DefaultDevPorts`, `--ports`, or `--preset` over TCP (default) or UDP (`--protocol udp`); returns occupied ports as sorted `PortDiagnostic[]`. |
+| `kill <port>` | `k` | Terminate a port owner. Prompts by default; `--dry-run` previews and emits `preview_id`; `--yes` skips prompt (required for destructive `--json`); `--preview-id` binds execution to the previewed snapshot. |
+| `clean` | `cl` | Discover visible TCP listeners matching the resolved project (`--ports` narrows scope; blank `--ports` is rejected). Prompts before acting; `--dry-run` previews; destructive `--json` requires `--yes`; supports `--envelope` and `--preview-id`. |
+| `wait <port>` | `w` | Poll until `--state` (`open` or `free`) matches or `--timeout` expires. Open TCP does not imply app readiness; `--state free` never accepts `undetermined`. |
+| `find-free` | `ff`, `free` | Return a bindable TCP loopback port snapshot in `--from`..`--to` (not a reservation). |
+| `doctor` | `doc` | Report CLI version, binary path, OS/arch, working directory, and temporary-listener visibility with hints. |
+| `update` | `up` | Check (`--check`/`--dry-run`) or SHA-256-verify and atomically replace a standalone CLI binary (`--yes` required for non-preview `--json`; refuses managed npm/Python installs unless `--force`). |
+| `mcp` | — | Start the Stdio MCP server (`JSON-RPC` on stdout only; diagnostics on stderr). |
+| `completion <shell>` | `comp` | Output Bash, Zsh, Fish, or PowerShell completions for both `port-detective` and `pdv`. |
+
+### Flags
 
 | Flag | Meaning |
 | --- | --- |
-| `--json` | Emit JSON; `check --watch` emits one compact diagnostic per line (NDJSON). |
-| `--version` | Print the build version. |
-| `--dry-run` | Preview process actions without terminating a process. |
-| `--yes` | Skip interactive confirmation for destructive actions. |
-| `--ports` | Port list or inclusive ranges for `scan` / `clean`, e.g. `3000-3005,8080`; sorted and deduplicated. |
+| `--json` | Emit JSON (`check --watch` emits one compact JSON object per line / NDJSON). |
+| `--version` | Print build version. |
+| `--dry-run` | Preview process or update actions without applying changes. |
+| `--yes` | Skip interactive confirmation (required for destructive `--json` actions). |
+| `--ports` | Comma-separated ports or inclusive ranges for `scan`/`clean` (e.g. `3000-3005,8080`); sorted and deduplicated. |
 | `--protocol` | Transport protocol for `check`, `scan`, and `kill`: `tcp` (default) or `udp`. |
-| `--preset` | Select `web`, `python`, `database`, or opt-in `project` ports for `scan`; cannot be combined with `--ports`. |
-| `--project` | Existing project directory for `clean` or `scan --preset project`; defaults to the current directory. |
-| `--envelope` | Wrap `clean --json` output in an object containing `cwd`, `scope`, `dry_run`, `count`, `cleaned`, and `preview_id`. |
+| `--preset` | Built-in (`web`, `python`, `database`) or opt-in `project` preset for `scan`; mutually exclusive with `--ports`. |
+| `--project` | Existing project directory for `clean` or `scan --preset project` (defaults to current directory). |
+| `--envelope` | Wrap `clean --json` output with `cwd`, `scope`, `dry_run`, `count`, `cleaned`, and `preview_id`. |
 | `--watch` | Repeat `check` until interrupted. |
-| `--interval` | Positive poll duration for `check --watch` and `wait`. |
-| `--state` | Target state for `wait`: `open` or `free`. |
-| `--timeout` | Positive maximum wait duration. |
-| `--from` / `--to` | Inclusive candidate range for `find-free`, within `1-65535`. |
-| `--preview-id` | Opaque token from an earlier preview (`kill --dry-run`, `clean --dry-run`, or an MCP `dry_run=true` call). Binds the action to the exact process snapshot that was previewed. CLI tokens use a user-scoped key file (rotated every 24h, overridable via `PORT_DETECTIVE_PREVIEW_KEY_FILE`) so previews work across CLI invocations; MCP keeps an in-memory per-server key. |
-| `--check` | Check GitHub Releases for a newer `port-detective` binary without downloading or modifying files. |
-| `--force` | Reinstall even if already up to date, or bypass `npm` / Python SDK managed-installation protection in `update`. |
-| `--to-version` | Target an explicit `X.Y.Z` release in `update` instead of the latest release. |
+| `--interval` | Positive poll duration for `check --watch` (default `1s`) and `wait` (default `250ms`). |
+| `--state` | Target state for `wait`: `open` (default) or `free`. |
+| `--timeout` | Positive deadline for `wait` (default `30s`) or `update`. |
+| `--from` / `--to` | Inclusive port range for `find-free` within `1-65535` (default `3000-3100`). |
+| `--preview-id` | Token from a prior preview binding execution to the exact process snapshot. CLI tokens use a 24h user-scoped key file (`PORT_DETECTIVE_PREVIEW_KEY_FILE`); MCP uses an in-memory per-server key. |
+| `--check` | Check GitHub Releases for a newer CLI version without downloading. |
+| `--force` | Reinstall even if up to date, or bypass managed-install protection in `update`. |
+| `--to-version` | Target an explicit `X.Y.Z` release in `update`. |
 
-| Command | Short aliases | Behavior and result |
-| --- | --- | --- |
-| `check <port>` | `c`, `chk` | Inspect TCP or UDP port `1-65535`; returns one `PortDiagnostic` (including `bind_addresses`), or repeated diagnostics with `--watch`. |
-| `scan` | `s`, `ls` | Scan `DefaultDevPorts`, `--ports`, or `--preset` over TCP (default) or UDP (`--protocol udp`); returns only occupied ports as a sorted `PortDiagnostic[]`. |
-| `kill <port>` | `k` | CLI asks for confirmation by default; `--dry-run` previews, `--yes` executes without a prompt. Destructive JSON requires `--yes`. `--dry-run` emits a `preview_id` (in both JSON and terminal output); pass it back with `--preview-id` across CLI invocations to bind execution to the exact previewed process. |
-| `clean` | `cl` | Discover all visible TCP listeners and match the resolved project. `--ports` limits discovery; an explicitly empty `--ports` is rejected rather than widened. Show targets before confirmation; `--dry-run` previews (emitting a `preview_id` in terminal mode). Destructive JSON requires `--yes`. Accepts `--preview-id` to validate and act only on a previously previewed target set. |
-| `wait <port>` | `w` | Poll until `--state` matches or `--timeout` expires; return the matching diagnostic. An open TCP port does not prove application readiness, and `--state free` never accepts an `undetermined` degraded result. |
-| `find-free` | `ff`, `free` | Suggest a bindable TCP loopback port in the candidate range; the result is a snapshot, not a reservation. |
-| `doctor` | `doc` | Report local CLI version, binary location, OS/architecture, working directory, and temporary-listener process visibility with troubleshooting hints. |
-| `update` | `up` | Check GitHub Releases (`--check` or `--dry-run`) or download, SHA-256 verify, and atomically replace the standalone CLI binary (`--yes` required for non-preview `--json`, optional `--force`, `--to-version`, `--timeout`); refuses managed `npm` or Python SDK installs unless `--force` is set. |
-| `mcp` | — | Start the Stdio MCP server with JSON-RPC only on stdout. |
-| `completion <shell>` | `comp` | Write a Bash, Zsh, Fish, or PowerShell completion script to stdout (registers completions for both `port-detective` and `pdv`). |
+### Resolution and Safety Rules
 
-Defaults: `wait` uses `--state open --timeout 30s --interval 250ms`;
-`check --watch` uses `--interval 1s`; `find-free` searches `3000-3100`.
+- **Project presets**: `.port-detective.json` (`{"ports": "3000-3005,8081"}`) at the resolved project root is loaded only with `scan --preset project`; plain `scan` never reads config implicitly.
+- **Project matching**: Resolves upward to the nearest manifest (`package.json`, `go.mod`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`, `pom.xml`, `build.gradle`, `build.gradle.kts`, `Gemfile`, `composer.json`, `deno.json`, `deno.jsonc`, `bunfig.toml`, or `*.csproj`), or keeps the given directory if none is found. Unrelated nested projects are excluded.
+- **Safe termination**: Process identity and ownership are revalidated immediately before termination; multi-port processes are terminated once; PID 0 and 1 are never eligible; discovery is scoped to the current host/network namespace.
 
-For project presets, create `.port-detective.json` at the resolved project root:
+## JSON Output and Exit Codes
 
-```json
-{
-  "ports": "3000-3005,8081"
-}
-```
-
-Load it explicitly with `scan --preset project --project /path/to/project`.
-Plain `scan` keeps the ten `DefaultDevPorts`; no configuration is loaded implicitly.
-
-Process identity and listener ownership are revalidated immediately before termination.
-The confirmed target snapshot is retained; a new owner is never substituted after
-confirmation. Project cleanup groups listeners by process so a multi-port process
-is terminated once. Project selection resolves an existing directory to its nearest
-`package.json`, `go.mod`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`,
-`pom.xml`, `build.gradle`, `build.gradle.kts`, `Gemfile`, `composer.json`,
-`deno.json`, `deno.jsonc`, `bunfig.toml`, or `*.csproj` ancestor,
-or keeps the selected directory if no manifest is found. It does not include unrelated
-nested projects. Listener discovery is limited to the current host/network namespace.
-PID 0 and 1 are never eligible targets. Permission-limited metadata is reported as a
-degraded diagnostic rather than treated as proof that a port is free.
-
-## JSON result
-
-Success results go to stdout. With `--json`, execution errors go to stderr as
-`{"error":{"code":"timeout","message":"...","exit_status":3}}`,
-leaving successful arrays and NDJSON streams parseable. Project cleanup can emit
-a partial result array before reporting its aggregate error; check the exit status.
+Success payloads go to stdout. With `--json`, errors go to stderr as
+`{"error":{"code":"timeout","message":"...","exit_status":3}}` so stdout stays valid JSON/NDJSON.
+`clean` may emit partial results before reporting an aggregate error; always check the exit status.
 
 | Exit status | Meaning |
 | --- | --- |
-| `0` | Completed, including an interactive action declined by the user. |
+| `0` | Success (including declined interactive confirmation). |
 | `1` | Operation failed. |
-| `2` | Invalid arguments or missing required destructive JSON confirmation. |
-| `3` | Wait deadline expired. |
-| `4` | No candidate loopback port is available. |
-| `5` | `doctor` self-check completed with limitations; read its hints instead of assuming full visibility. |
-| `6` | A supplied `--preview-id` was rejected: malformed, expired, issued by another process, or issued for a different selection. |
-| `130` | Context canceled, such as an interrupted watch. |
+| `2` | Invalid arguments or missing `--yes` for destructive JSON action. |
+| `3` | `wait` timeout expired. |
+| `4` | No free loopback port in candidate range. |
+| `5` | `doctor` completed with visibility limitations (`degraded`). |
+| `6` | `--preview-id` rejected (malformed, expired, or mismatched target). |
+| `130` | Context canceled (e.g. interrupted `--watch`). |
 
-`PortDiagnostic` is the shared result model:
+### `PortDiagnostic` Schema
 
 ```json
 {
@@ -122,81 +97,29 @@ a partial result array before reporting its aggregate error; check the exit stat
 }
 ```
 
-`status` is normally `occupied`, `free`, `permission_required`, or `undetermined`.
-Process fields can be empty or zero when the operating system denies access.
-`cpu_percent` is an instantaneous single-sample OS snapshot (it does not sleep to
-compute a multi-interval delta, so some platforms may report `0` on the first sample).
-`bind_addresses` lists unique local IP addresses observed in the OS socket table
-(for example `["127.0.0.1"]` or `["0.0.0.0", "::"]`).
+- `status`: `occupied`, `free`, `permission_required`, or `undetermined`. Process fields may be empty/zero when OS access is denied; `cpu_percent` is a single-sample instantaneous snapshot.
+- `bind_addresses`: unique local IP addresses observed in the OS socket table.
+- `listener_table_missing`: present only when the OS TCP listener table was unreadable. A closed loopback probe then reports `undetermined` (never `free`), and `scan` emits a warning on stderr without changing its JSON array shape. Default `clean` fails explicitly when the listener table is unavailable.
+- `post_action_status`: present on destructive results (`released`, `release_unverified`, `not_attempted`). The diagnostic itself preserves the pre-action snapshot (`pre_action_diagnostic` in `kill --json` / `free_port`, with deprecated alias `diagnostic`).
 
-`listener_table_missing` appears only when the local TCP listener table could not
-be read. In that state a closed loopback probe is reported as `undetermined`, never
-`free`, because a listener bound only to another interface stays invisible to that
-probe. Never treat a degraded diagnostic as proof that a port is available. `scan`
-and `scan_dev_ports` keep returning only occupied ports as a JSON array; a degraded
-scan adds a warning instead of changing that array shape.
+## MCP Tools
 
-`post_action_status` appears on the diagnostics returned by destructive actions and
-records the verified outcome: `released`, `release_unverified`, or `not_attempted`.
-The rest of such a diagnostic remains the pre-action observation, which is why
-`kill --json` and `free_port` also name it `pre_action_diagnostic`; the legacy
-`diagnostic` key is kept as a deprecated alias with the same value. A successful
-kill therefore reports `is_open: true` for the state it observed *before* acting,
-with `post_action_status: "released"` describing the outcome.
+Start with `port-detective mcp`. Stdout is exclusively `JSON-RPC`; diagnostics go to stderr.
 
-System TCP listener tables cover bindings to specific local interfaces; loopback
-probes provide a fallback when the table cannot be read. A fallback cannot prove
-that an interface-only listener is absent. Default project discovery fails
-explicitly if its listener table is unavailable.
-
-## MCP tools
-
-Start the server with `port-detective mcp`. Stdio stdout is reserved for
-JSON-RPC; diagnostics belong on stderr.
-
-| Tool | Input | Result and safety |
+| Tool | Inputs | Behavior and Safety |
 | --- | --- | --- |
-| `inspect_port` | Required `port` number `1-65535`; optional `protocol` (`"tcp"` default or `"udp"`) | Read-only diagnostic object including `bind_addresses`. |
-| `scan_dev_ports` | Optional `ports` string such as `"3000-3005,8080"`, or `preset` (`"web"`, `"python"`, `"database"`, `"project"`) with optional `project_path`; optional `protocol` (`"tcp"` default or `"udp"`) | Read-only occupied-port array; omitting `ports` and `preset` scans `DefaultDevPorts`. `ports` and `preset` are mutually exclusive; a provided-but-blank value is an error. |
-| `free_port` | Required `port`; optional `dry_run` (default `true`), `preview_id`, `protocol` (`"tcp"` default or `"udp"`) | `dry_run=true` previews and returns a `preview_id` plus the process snapshot. Setting `dry_run=false` requires that `preview_id`, bound to the exact port, process identity, and protocol. |
-| `clean_current_project` | Optional `project_path`, `ports`, `dry_run` (default `true`), `preview_id` | Match listeners to the selected project; defaults to the server working directory project. Returns effective `cwd`, `scope`, `dry_run`, `count`, `targets`, and `cleaned`; partial failures set `isError` and `error`. Omitting `ports` discovers all visible listeners; a provided-but-blank value is an error. `dry_run=false` requires the `preview_id` from a prior preview. |
-| `find_free_port` | Optional `from` (default `3000`), `to` (default `3100`) | Read-only loopback TCP bindability check returning a `FreePortResult` snapshot (`reserved: false`). |
-| `wait_for_port` | Required `port`; optional `state` (`"open"` default or `"free"`), `timeout_ms` (default `30000`), `interval_ms` (default `250`), `protocol` (`"tcp"` default or `"udp"`) | Read-only polling until the target port reaches the requested state or the timeout expires. |
-| `doctor` | Optional `project_path` | Read-only environment and temporary-listener visibility report (`DoctorReport`). |
+| `inspect_port` | `port` (required `1-65535`), `protocol` (`"tcp"` default or `"udp"`) | Read-only `PortDiagnostic` including `bind_addresses`. |
+| `scan_dev_ports` | `ports` (optional, e.g. `"3000-3005,8080"`), `preset` (`"web"`, `"python"`, `"database"`, `"project"`), `project_path`, `protocol` | Read-only occupied-port array; omits both `ports` and `preset` to scan `DefaultDevPorts`. Mutually exclusive; explicitly blank values error. |
+| `free_port` | `port` (required), `dry_run` (default `true`), `preview_id`, `protocol` | `dry_run=true` returns snapshot + `preview_id`. `dry_run=false` requires that `preview_id`. |
+| `clean_current_project` | `project_path`, `ports`, `dry_run` (default `true`), `preview_id` | Matches listeners to the selected project. Returns `cwd`, `scope`, `dry_run`, `count`, `targets`, `cleaned`. Blank `ports` errors; `dry_run=false` requires `preview_id`. |
+| `find_free_port` | `from` (default `3000`), `to` (default `3100`) | Read-only loopback TCP bindability check (`reserved: false`). |
+| `wait_for_port` | `port` (required), `state` (`"open"` default or `"free"`), `timeout_ms` (`30000`), `interval_ms` (`250`), `protocol` | Read-only polling until state matches or timeout expires. |
+| `doctor` | `project_path` (optional) | Read-only runtime and listener-visibility report (`DoctorReport`). |
 
-The frozen core API exposes `PortDiagnostic`, `DefaultDevPorts`,
-`InspectPort`, `ScanPortsConcurrent`, and `KillPortProcess`. Additive helpers
-(`InspectPortProtocol`, `ScanPortsProtocolSummary`, `KillPortProcessProtocol`,
-`ResolvePresetPorts`, `FindFreePort`, `WaitForPort`, `WaitForPortProtocol`,
-`RunDoctor`, `core.Inspector`, `IssueCLIPreviewToken`, `RestoreCLIPreviewToken`,
-`RestoreCLIPreviewTokenProtocol`, `RestorePreviewTokenProtocol`, and
-`SupportedProjectManifests`) extend the core without altering any frozen signature
-or JSON field name. The CLI and MCP layers consume these contracts without changing
-field names or safety rules.
+## Core API and Compatibility
 
-Tool descriptions, annotations, and cross-language `PortDiagnostic` schema parity
-across Go, Python (`models.py`), and TypeScript (`index.d.ts`) are verified by
-`scripts/quality/verify_api_reference.py` and the acceptance scripts in `scripts/mcp/`.
-SDKs consume the CLI JSON contract instead of reimplementing process inspection.
-
-## Compatibility
-
-Within the v1.7 development line, fields may be added. SDK 1.7.x accepts CLI 1.7.x,
-including 1.7.0-dev, and rejects CLI 1.6.x. Changes to field names, command
-flags, tool names, or safety defaults require updates to this page, SDK models, acceptance
-tests, and the changelog.
-
-## Breaking changes in v1.3.0
-
-Two changes require caller updates; both replace silently unsafe behavior with an
-explicit failure.
-
-- MCP `free_port` and `clean_current_project` reject `dry_run=false` unless it is
-  accompanied by the `preview_id` returned from a prior `dry_run=true` call. Preview
-  first, then execute with the token.
-- The Python and Node.js SDKs raise `ValueError` / `TypeError` for an explicitly empty
-  port selection (`ports=[]` / `[]`). Omit the argument, or pass `None` / `undefined`, to
-  use the documented default.
-
-The CLI is unaffected: `kill --json --yes` still executes without a token, and
-`--preview-id` is an optional hardening path.
+- **Frozen Go core**: `PortDiagnostic`, `DefaultDevPorts`, `InspectPort`, `ScanPortsConcurrent`, and `KillPortProcess` remain signature-stable; additive helpers (`core.Inspector`, protocol/workflow/preview functions) extend `internal/core` without breaking existing signatures.
+- **Verification**: CLI/MCP contracts and cross-language `PortDiagnostic` parity (`internal/core`, `python/port_detective/models.py`, `npm/port-detective/index.d.ts`) are verified by `scripts/verify_api_reference.py` and `scripts/verify_mcp.py`.
+- **Fail-closed safety rules (since v1.3.0)**:
+  - MCP `free_port` and `clean_current_project` require a valid `preview_id` from a prior dry run when `dry_run=false`.
+  - Python and Node.js SDKs reject explicitly empty port lists (`ports=[]` / `[]`) with `ValueError` / `TypeError`; omit the argument or pass `None` / `undefined` for defaults.
