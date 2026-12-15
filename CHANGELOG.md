@@ -5,8 +5,18 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+No additional changes are recorded after v1.7.1.
+
+## [1.7.1] - 2026-12-15
+
+This patch release updates `github.com/mark3labs/mcp-go` to `v1.7.0`, streamlines the
+repository directory structure and CI workflows to a minimal layout, and deduplicates
+documentation across the root README, API reference, and SDK guides. Fully compatible
+with the `v1.7.x` CLI/SDK contract.
+
 ### Changed
 
+- Updated `github.com/mark3labs/mcp-go` from `v1.6.0` to `v1.7.0`.
 - Streamlined repository structure to a minimal layout: consolidated `internal/cli` from 15
   to 8 cohesive source files, flattened verification scripts directly under `scripts/` (merging
   MCP acceptance checks into `scripts/verify_mcp.py` and manifest/drift verification into

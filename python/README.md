@@ -6,7 +6,7 @@ and typed (PEP 561 `py.typed`) APIs for Windows, macOS, and Linux (Python 3.9+).
 ## Install
 
 ```bash
-python -m pip install port-detective==1.7.0
+python -m pip install port-detective==1.7.1
 ```
 
 Source development (from repository root):

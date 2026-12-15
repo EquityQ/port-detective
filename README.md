@@ -3,21 +3,21 @@
 Cross-platform CLI, MCP server, and Python/Node.js SDKs for inspecting local TCP/UDP ports,
 identifying owning processes and project frameworks, and cleaning project-scoped listeners safely.
 
-> **Latest release:** `v1.7.0` on [GitHub](https://github.com/EquityQ/port-detective/releases/tag/v1.7.0),
-> [PyPI](https://pypi.org/project/port-detective/1.7.0/), and [npm](https://www.npmjs.com/package/port-detective/v/1.7.0).
+> **Latest release:** `v1.7.1` on [GitHub](https://github.com/EquityQ/port-detective/releases/tag/v1.7.1),
+> [PyPI](https://pypi.org/project/port-detective/1.7.1/), and [npm](https://www.npmjs.com/package/port-detective/v/1.7.1).
 
 ## Quick Start
 
 Run immediately with Node.js 22+ (no Go toolchain required):
 
 ```bash
-npx --yes --package=port-detective@1.7.0 port-detective check 3000
+npx --yes --package=port-detective@1.7.1 port-detective check 3000
 ```
 
 Or install globally:
 
 ```bash
-npm install -g port-detective@1.7.0
+npm install -g port-detective@1.7.1
 
 port-detective check 3000
 port-detective scan --ports 3000,5173,8080
@@ -90,7 +90,7 @@ macOS / Linux:
   "mcpServers": {
     "port-detective": {
       "command": "npx",
-      "args": ["--yes", "--package=port-detective@1.7.0", "port-detective", "mcp"]
+      "args": ["--yes", "--package=port-detective@1.7.1", "port-detective", "mcp"]
     }
   }
 }
@@ -103,7 +103,7 @@ Windows:
   "mcpServers": {
     "port-detective": {
       "command": "cmd.exe",
-      "args": ["/d", "/s", "/c", "npx --yes --package=port-detective@1.7.0 port-detective mcp"]
+      "args": ["/d", "/s", "/c", "npx --yes --package=port-detective@1.7.1 port-detective mcp"]
     }
   }
 }
@@ -119,7 +119,7 @@ and return a short-lived `preview_id` bound to the observed process snapshot; ex
 ### Python (3.9+)
 
 ```bash
-python -m pip install port-detective==1.7.0
+python -m pip install port-detective==1.7.1
 ```
 
 ```python
@@ -135,7 +135,7 @@ matching release binary on first use. See [Python SDK guide](python/README.md).
 ### Node.js (22+)
 
 ```bash
-npm install port-detective@1.7.0
+npm install port-detective@1.7.1
 ```
 
 ```js

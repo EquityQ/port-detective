@@ -7,7 +7,7 @@ platform CLI binary for Windows, macOS, and Linux (x64/arm64).
 ## Install
 
 ```bash
-npm install port-detective@1.7.0
+npm install port-detective@1.7.1
 ```
 
 Exposes both `port-detective` and `pdv` binaries:

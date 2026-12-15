@@ -1,6 +1,6 @@
 # CLI and MCP API Reference
 
-Contract revision: **v1.7.0**. Published CLI and SDK packages share the same
+Contract revision: **v1.7.1**. Published CLI and SDK packages share the same
 `major.minor` compatibility line (`1.7.x` SDK requires `1.7.x` CLI).
 
 ## CLI
