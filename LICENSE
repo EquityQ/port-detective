@@ -1,6 +1,6 @@
-MIT License
+MIT + NO Claude License
 
-Copyright (c) 2026 port-detective contributors
+Copyright (c) 2026 EquityQ
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -11,6 +11,14 @@ furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
+
+EXCLUSION CLAUSE (NO CLAUDE):
+Notwithstanding anything to the contrary in this License, no rights or
+permissions are granted to Anthropic, PBC, its subsidiaries, affiliates,
+successors, or assigns. This Software may not be used, copied, modified,
+distributed, or otherwise exploited by Anthropic, PBC, nor may it be used
+for training, fine-tuning, evaluating, or operating any Claude-branded
+artificial intelligence models, products, or services.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
